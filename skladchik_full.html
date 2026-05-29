@@ -1,0 +1,368 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.app { background: #111; min-height: 600px; border-radius: var(--border-radius-lg); border: 0.5px solid #2a2a2a; font-family: var(--font-sans); }
+.topbar { background: #1a1a1a; border-bottom: 0.5px solid #2a2a2a; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+.topbar-title { font-size: 16px; font-weight: 500; color: #f0f0f0; }
+.topbar-sub { font-size: 12px; color: #555; margin-top: 1px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 0.5px solid #2a2a2a; background: #1a1a1a; }
+.tab { padding: 10px 4px; text-align: center; font-size: 12px; color: #555; cursor: pointer; border-bottom: 2px solid transparent; }
+.tab.active { color: #378ADD; border-bottom-color: #378ADD; }
+.tab i { display: block; font-size: 18px; margin-bottom: 2px; }
+.search-bar { padding: 10px 16px; background: #111; }
+.search-bar input { width: 100%; background: #1a1a1a; border: 0.5px solid #2a2a2a; border-radius: var(--border-radius-md); padding: 9px 12px 9px 36px; font-size: 14px; color: #e0e0e0; outline: none; font-family: var(--font-sans); }
+.search-bar input::placeholder { color: #555; }
+.search-wrap { position: relative; }
+.search-ico { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #555; font-size: 16px; pointer-events: none; }
+.stats-bar { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; padding: 10px 16px; }
+.stat-box { background: #1a1a1a; border-radius: var(--border-radius-md); padding: 10px 12px; border: 0.5px solid #2a2a2a; }
+.stat-num { font-size: 20px; font-weight: 500; }
+.stat-lbl { font-size: 11px; color: #555; margin-top: 2px; }
+.section-label { padding: 8px 16px 4px; font-size: 11px; color: #444; text-transform: uppercase; letter-spacing: 0.06em; }
+.catalog-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 0.5px solid #1c1c1c; }
+.cat-icon { width: 38px; height: 38px; border-radius: var(--border-radius-md); background: #1a1a1a; border: 0.5px solid #2a2a2a; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #888; flex-shrink: 0; }
+.cat-info { flex: 1; min-width: 0; }
+.cat-name { font-size: 14px; font-weight: 500; color: #e0e0e0; }
+.cat-sub { font-size: 12px; color: #555; margin-top: 1px; }
+.cat-qty { font-size: 16px; font-weight: 500; color: #f0f0f0; text-align: right; min-width: 36px; }
+.cat-qty.low { color: #EF9F27; }
+.cat-qty.zero { color: #E24B4A; }
+.log-row { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 0.5px solid #1c1c1c; }
+.log-ico { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+.log-ico.in { background: #0a1f18; color: #1D9E75; }
+.log-ico.out { background: #1f0a0a; color: #E24B4A; }
+.log-info { flex: 1; min-width: 0; }
+.log-name { font-size: 13px; font-weight: 500; color: #e0e0e0; }
+.log-meta { font-size: 12px; color: #555; margin-top: 1px; }
+.log-qty { font-size: 14px; font-weight: 500; }
+.log-qty.in { color: #1D9E75; }
+.log-qty.out { color: #E24B4A; }
+.members-row { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 0.5px solid #1c1c1c; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: #1a2a3a; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: #85B7EB; flex-shrink: 0; }
+.member-info { flex: 1; }
+.member-name { font-size: 14px; font-weight: 500; color: #e0e0e0; }
+.member-sub { font-size: 12px; color: #555; margin-top: 1px; }
+.fab-row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; padding: 12px 16px 16px; }
+.fab { border: none; border-radius: var(--border-radius-md); padding: 13px 10px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.fab-in { background: #0a1f18; color: #5DCAA5; border: 0.5px solid #1D9E75; }
+.fab-out { background: #1f0a0a; color: #F09595; border: 0.5px solid #E24B4A; }
+.fab-add { background: #0d1a2a; color: #85B7EB; border: 0.5px solid #378ADD; grid-column: span 2; }
+.empty { text-align: center; padding: 2rem 1rem; color: #444; font-size: 13px; }
+.modal-bg { min-height: 400px; background: rgba(0,0,0,0.75); display: flex; align-items: flex-end; justify-content: center; border-radius: var(--border-radius-lg); }
+.modal { background: #1a1a1a; border-radius: 16px 16px 0 0; padding: 18px 16px 24px; width: 100%; border-top: 0.5px solid #333; }
+.modal-title { font-size: 15px; font-weight: 500; margin-bottom: 14px; }
+.modal-title.green { color: #5DCAA5; }
+.modal-title.red { color: #F09595; }
+.modal-title.blue { color: #85B7EB; }
+.field-lbl { font-size: 12px; color: #555; margin-bottom: 5px; margin-top: 12px; }
+.dark-input { width: 100%; background: #111; border: 0.5px solid #2a2a2a; border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 14px; color: #e0e0e0; outline: none; font-family: var(--font-sans); }
+.dark-input:focus { border-color: #444; }
+.dark-select { width: 100%; background: #111; border: 0.5px solid #2a2a2a; border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 14px; color: #e0e0e0; outline: none; font-family: var(--font-sans); }
+.modal-btns { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 18px; }
+.btn-cancel { background: #222; border: 0.5px solid #333; border-radius: var(--border-radius-md); padding: 12px; color: #888; font-size: 14px; cursor: pointer; }
+.btn-ok { border: none; border-radius: var(--border-radius-md); padding: 12px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.btn-ok.green { background: #1D9E75; color: #fff; }
+.btn-ok.red { background: #E24B4A; color: #fff; }
+.btn-ok.blue { background: #185FA5; color: #fff; }
+.badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 99px; }
+.badge-in { background: #0a1f18; color: #5DCAA5; }
+.badge-out { background: #1f0a0a; color: #F09595; }
+</style>
+
+<h2 class="sr-only">Складчик — трекер товаров с каталогом, историей и участниками</h2>
+
+<div id="main-app">
+<div class="app">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title"><i class="ti ti-building-warehouse" aria-hidden="true" style="font-size:15px;margin-right:6px;color:#378ADD;"></i>Склад</div>
+      <div class="topbar-sub" id="date-sub"></div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:11px;color:#444;">товаров</div>
+      <div style="font-size:18px;font-weight:500;color:#f0f0f0;" id="hdr-count">0</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" id="tab-catalog" onclick="switchTab('catalog')"><i class="ti ti-packages" aria-hidden="true"></i>Каталог</div>
+    <div class="tab" id="tab-log" onclick="switchTab('log')"><i class="ti ti-history" aria-hidden="true"></i>История</div>
+    <div class="tab" id="tab-members" onclick="switchTab('members')"><i class="ti ti-users" aria-hidden="true"></i>Участники</div>
+  </div>
+
+  <div id="view-catalog">
+    <div class="search-bar">
+      <div class="search-wrap">
+        <i class="ti ti-search search-ico" aria-hidden="true"></i>
+        <input id="search-input" placeholder="Поиск товара..." oninput="renderCatalog()" />
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-box"><div class="stat-num" style="color:#1D9E75;" id="stat-in">0</div><div class="stat-lbl"><i class="ti ti-arrow-down" aria-hidden="true" style="font-size:11px;"></i> Приход сегодня</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#E24B4A;" id="stat-out">0</div><div class="stat-lbl"><i class="ti ti-arrow-up" aria-hidden="true" style="font-size:11px;"></i> Уход сегодня</div></div>
+    </div>
+    <div class="section-label">Все товары</div>
+    <div id="catalog-list"></div>
+    <div class="fab-row">
+      <button class="fab fab-in" onclick="openOp('in')"><i class="ti ti-arrow-down" aria-hidden="true" style="font-size:17px;"></i> Приход</button>
+      <button class="fab fab-out" onclick="openOp('out')"><i class="ti ti-arrow-up" aria-hidden="true" style="font-size:17px;"></i> Уход</button>
+      <button class="fab fab-add" onclick="openAddProduct()"><i class="ti ti-plus" aria-hidden="true" style="font-size:17px;"></i> Новый товар</button>
+    </div>
+  </div>
+
+  <div id="view-log" style="display:none;">
+    <div class="search-bar">
+      <div class="search-wrap">
+        <i class="ti ti-search search-ico" aria-hidden="true"></i>
+        <input id="log-search" placeholder="Поиск в истории..." oninput="renderLog()" />
+      </div>
+    </div>
+    <div class="section-label">Операции</div>
+    <div id="log-list"></div>
+  </div>
+
+  <div id="view-members" style="display:none;">
+    <div class="section-label">Участники</div>
+    <div id="members-list"></div>
+    <div style="padding:12px 16px 16px;">
+      <button class="fab fab-add" style="width:100%;display:flex;" onclick="openAddMember()"><i class="ti ti-user-plus" aria-hidden="true" style="font-size:17px;"></i> Добавить участника</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="modal-wrap" style="display:none;margin-top:8px;">
+  <div class="modal-bg">
+    <div class="modal">
+      <div class="modal-title" id="modal-title">Приход товара</div>
+      <div class="field-lbl">Товар</div>
+      <select class="dark-select" id="m-product"></select>
+      <div class="field-lbl">Количество (шт)</div>
+      <input class="dark-input" id="m-qty" type="number" min="1" value="1" />
+      <div class="field-lbl">Участник</div>
+      <select class="dark-select" id="m-member"></select>
+      <div class="field-lbl">Комментарий (необязательно)</div>
+      <input class="dark-input" id="m-comment" placeholder="напр. партия от поставщика" />
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+        <button class="btn-ok green" id="m-confirm" onclick="confirmOp()">Зафиксировать</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-product" style="display:none;margin-top:8px;">
+  <div class="modal-bg">
+    <div class="modal">
+      <div class="modal-title blue">Новый товар</div>
+      <div class="field-lbl">Название</div>
+      <input class="dark-input" id="p-name" placeholder="напр. Отвёртка" />
+      <div class="field-lbl">Единица измерения</div>
+      <input class="dark-input" id="p-unit" placeholder="шт, кг, м..." value="шт" />
+      <div class="field-lbl">Начальный остаток</div>
+      <input class="dark-input" id="p-stock" type="number" min="0" value="0" />
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+        <button class="btn-ok blue" onclick="confirmProduct()">Добавить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-member" style="display:none;margin-top:8px;">
+  <div class="modal-bg">
+    <div class="modal">
+      <div class="modal-title blue">Новый участник</div>
+      <div class="field-lbl">Имя</div>
+      <input class="dark-input" id="mbr-name" placeholder="напр. Алия" />
+      <div class="field-lbl">Роль (необязательно)</div>
+      <input class="dark-input" id="mbr-role" placeholder="напр. Кладовщик" />
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+        <button class="btn-ok blue" onclick="confirmMember()">Добавить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentTab = 'catalog';
+let opMode = 'in';
+
+let products = [
+  { id: 1, name: 'Отвёртка', unit: 'шт', stock: 15 },
+  { id: 2, name: 'Стул', unit: 'шт', stock: 20 },
+  { id: 3, name: 'Молоток', unit: 'шт', stock: 8 },
+];
+let members = [
+  { id: 1, name: 'Алия', role: 'Кладовщик' },
+  { id: 2, name: 'Бауыржан', role: 'Участник' },
+];
+let logs = [
+  { id: 1, mode: 'out', productId: 1, qty: 10, memberId: 1, comment: '', time: '09:14' },
+  { id: 2, mode: 'in', productId: 2, qty: 20, memberId: 2, comment: 'новая партия', time: '10:32' },
+];
+let nextPid = 4, nextMid = 3, nextLid = 3;
+
+const months = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const now = new Date();
+document.getElementById('date-sub').textContent = now.getDate()+' '+months[now.getMonth()]+' '+now.getFullYear();
+
+function timeNow() {
+  const d = new Date();
+  return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+}
+
+function initials(name) {
+  return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  ['catalog','log','members'].forEach(t => {
+    document.getElementById('tab-'+t).className = 'tab' + (t===tab?' active':'');
+    document.getElementById('view-'+t).style.display = t===tab?'block':'none';
+  });
+  if (tab==='catalog') renderCatalog();
+  if (tab==='log') renderLog();
+  if (tab==='members') renderMembers();
+}
+
+function renderCatalog() {
+  const q = (document.getElementById('search-input').value||'').toLowerCase();
+  const filtered = products.filter(p => p.name.toLowerCase().includes(q));
+  document.getElementById('hdr-count').textContent = products.length;
+  const todayIn = logs.filter(l=>l.mode==='in').reduce((s,l)=>s+l.qty,0);
+  const todayOut = logs.filter(l=>l.mode==='out').reduce((s,l)=>s+l.qty,0);
+  document.getElementById('stat-in').textContent = todayIn;
+  document.getElementById('stat-out').textContent = todayOut;
+  const el = document.getElementById('catalog-list');
+  if (!filtered.length) { el.innerHTML = '<div class="empty">Товары не найдены</div>'; return; }
+  el.innerHTML = filtered.map(p => {
+    const cls = p.stock === 0 ? 'zero' : p.stock <= 3 ? 'low' : '';
+    return `<div class="catalog-item">
+      <div class="cat-icon"><i class="ti ti-box" aria-hidden="true"></i></div>
+      <div class="cat-info">
+        <div class="cat-name">${p.name}</div>
+        <div class="cat-sub">${p.unit}</div>
+      </div>
+      <div class="cat-qty ${cls}">${p.stock}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderLog() {
+  const q = (document.getElementById('log-search').value||'').toLowerCase();
+  const el = document.getElementById('log-list');
+  const filtered = [...logs].reverse().filter(l => {
+    const p = products.find(x=>x.id===l.productId);
+    const m = members.find(x=>x.id===l.memberId);
+    return (p&&p.name.toLowerCase().includes(q)) || (m&&m.name.toLowerCase().includes(q));
+  });
+  if (!filtered.length) { el.innerHTML = '<div class="empty">Операций пока нет</div>'; return; }
+  el.innerHTML = filtered.map(l => {
+    const p = products.find(x=>x.id===l.productId);
+    const m = members.find(x=>x.id===l.memberId);
+    return `<div class="log-row">
+      <div class="log-ico ${l.mode}"><i class="ti ${l.mode==='in'?'ti-arrow-down':'ti-arrow-up'}" aria-hidden="true"></i></div>
+      <div class="log-info">
+        <div class="log-name">${p?p.name:'?'} <span class="badge ${l.mode==='in'?'badge-in':'badge-out'}">${l.mode==='in'?'приход':'уход'}</span></div>
+        <div class="log-meta">${l.time} · ${m?m.name:'—'}${l.comment?' · '+l.comment:''}</div>
+      </div>
+      <div class="log-qty ${l.mode}">${l.mode==='in'?'+':'-'}${l.qty} ${p?p.unit:'шт'}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderMembers() {
+  const el = document.getElementById('members-list');
+  if (!members.length) { el.innerHTML = '<div class="empty">Участников пока нет</div>'; return; }
+  el.innerHTML = members.map(m => {
+    const ops = logs.filter(l=>l.memberId===m.id).length;
+    return `<div class="members-row">
+      <div class="avatar">${initials(m.name)}</div>
+      <div class="member-info">
+        <div class="member-name">${m.name}</div>
+        <div class="member-sub">${m.role||'Участник'} · ${ops} опер.</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showOnly(id) {
+  ['main-app','modal-wrap','modal-product','modal-member'].forEach(x => {
+    document.getElementById(x).style.display = x===id?'block':'none';
+  });
+}
+
+function openOp(mode) {
+  opMode = mode;
+  const t = document.getElementById('modal-title');
+  const btn = document.getElementById('m-confirm');
+  t.textContent = mode==='in' ? 'Приход товара' : 'Уход товара';
+  t.className = 'modal-title '+(mode==='in'?'green':'red');
+  btn.className = 'btn-ok '+(mode==='in'?'green':'red');
+  const ps = document.getElementById('m-product');
+  ps.innerHTML = products.map(p=>`<option value="${p.id}">${p.name} (${p.stock} ${p.unit})</option>`).join('');
+  const ms = document.getElementById('m-member');
+  ms.innerHTML = members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  document.getElementById('m-qty').value = '1';
+  document.getElementById('m-comment').value = '';
+  showOnly('modal-wrap');
+}
+
+function confirmOp() {
+  const pid = parseInt(document.getElementById('m-product').value);
+  const mid = parseInt(document.getElementById('m-member').value);
+  const qty = parseInt(document.getElementById('m-qty').value)||1;
+  const comment = document.getElementById('m-comment').value.trim();
+  const p = products.find(x=>x.id===pid);
+  if (!p) return;
+  if (opMode==='out' && p.stock < qty) {
+    alert('Недостаточно товара на складе! Остаток: '+p.stock+' '+p.unit);
+    return;
+  }
+  p.stock += opMode==='in' ? qty : -qty;
+  logs.push({ id: nextLid++, mode: opMode, productId: pid, qty, memberId: mid, comment, time: timeNow() });
+  showOnly('main-app');
+  renderCatalog();
+}
+
+function openAddProduct() {
+  document.getElementById('p-name').value = '';
+  document.getElementById('p-unit').value = 'шт';
+  document.getElementById('p-stock').value = '0';
+  showOnly('modal-product');
+  setTimeout(()=>document.getElementById('p-name').focus(),100);
+}
+
+function confirmProduct() {
+  const name = document.getElementById('p-name').value.trim();
+  if (!name) { document.getElementById('p-name').focus(); return; }
+  const unit = document.getElementById('p-unit').value.trim()||'шт';
+  const stock = parseInt(document.getElementById('p-stock').value)||0;
+  products.push({ id: nextPid++, name, unit, stock });
+  showOnly('main-app');
+  renderCatalog();
+}
+
+function openAddMember() {
+  document.getElementById('mbr-name').value = '';
+  document.getElementById('mbr-role').value = '';
+  showOnly('modal-member');
+  setTimeout(()=>document.getElementById('mbr-name').focus(),100);
+}
+
+function confirmMember() {
+  const name = document.getElementById('mbr-name').value.trim();
+  if (!name) { document.getElementById('mbr-name').focus(); return; }
+  const role = document.getElementById('mbr-role').value.trim();
+  members.push({ id: nextMid++, name, role });
+  showOnly('main-app');
+  renderMembers();
+}
+
+function closeModal() { showOnly('main-app'); renderCatalog(); }
+
+renderCatalog();
+</script>
